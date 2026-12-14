@@ -1,0 +1,6 @@
+{
+  "name": "ggdrag — Interactive R EDA & Package Studio",
+  "description": "JMP-style drag-and-drop exploratory data analysis workbench with live ggplot2 + plotly code generation and exportable R package builder.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,123 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant nist (&:where(.nist, .nist *));
+@custom-variant win95 (&:where(.win95, .win95 *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #f8fafc;
+    color: #0f172a;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  html.dark,
+  html.dark body {
+    background-color: #0b1120;
+    color: #f1f5f9;
+  }
+
+  html.nist,
+  html.nist body {
+    background-color: #efece6;
+    color: #111827;
+  }
+
+  html.win95,
+  html.win95 body {
+    font-family: "Tahoma", "MS Sans Serif", "Segoe UI", sans-serif;
+    background-color: #c0c0c0;
+    color: #000000;
+    -webkit-font-smoothing: none;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Windows 95 classic tactile bevel helpers */
+html.win95 .win95-window,
+html.win95 header,
+html.win95 aside {
+  box-shadow:
+    inset 1px 1px 0 #ffffff,
+    inset -1px -1px 0 #808080;
+}
+
+html.win95 button:not([aria-label^="Remove"]) {
+  box-shadow:
+    inset 1px 1px 0 #ffffff,
+    inset -1px -1px 0 #404040;
+}
+
+html.win95 button:not([aria-label^="Remove"]):active {
+  box-shadow:
+    inset 1px 1px 0 #404040,
+    inset -1px -1px 0 #ffffff;
+}
+
+html.win95 input[type="text"],
+html.win95 input[type="number"],
+html.win95 input[type="email"],
+html.win95 select,
+html.win95 textarea {
+  background-color: #ffffff;
+  color: #000000;
+  border-radius: 0px;
+  box-shadow:
+    inset 1px 1px 0 #808080,
+    inset -1px -1px 0 #dfdfdf;
+}
+
+/* Custom crisp scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+
+html.nist ::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 0px;
+}
+
+html.win95 ::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+
+html.win95 ::-webkit-scrollbar-track {
+  background: #dfdfdf;
+}
+
+html.win95 ::-webkit-scrollbar-thumb {
+  background: #c0c0c0;
+  border-radius: 0px;
+  border: 1px solid #808080;
+  box-shadow:
+    inset 1px 1px 0 #ffffff,
+    inset -1px -1px 0 #404040;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
