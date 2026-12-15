@@ -1950,12 +1950,12 @@ mod_clustering_server <- function(id, data) {
     `bslib::nav_panel("Bootstrap & Permutation Resampling", mod_resampling_ui("resampling", vars = num_vars))`,
   ].filter((panel): panel is string => panel !== null).join(',\n      ');
   const spcNavPanel = spcNavPanels
-    ? `bslib::nav_panel("SPC & Capability", bslib::navset_tab(${spcNavPanels})),`
+    ? `bslib::nav_panel("SPC", bslib::navset_tab(${spcNavPanels})),`
     : '';
   const themeHeaderR = `header = shiny::tagList(
-      shiny::selectInput("engstat_theme", "Theme", choices = c("Light" = "light", "NIST" = "nist", "Win95" = "win95", "Win98" = "win98"), selected = "light", width = "180px"),
-      shiny::tags$style(shiny::HTML("html.theme-nist body{font-family:Times New Roman,serif;background:#efece6;color:#111}html.theme-nist code,html.theme-nist pre{font-family:Courier New,Lucida Console,monospace}html.theme-nist *{box-shadow:none!important;text-shadow:none!important;border-radius:0!important;border-width:1px!important}html.theme-win95 body{font-family:Tahoma,MS Sans Serif,sans-serif;background:#c0c0c0;color:#000}html.theme-win95 .navbar{background:#000080;color:#fff}html.theme-win95 .btn,html.theme-win95 .nav-link{border:2px outset #fff;border-radius:0}html.theme-win98 body{font-family:Tahoma,MS Sans Serif,sans-serif;background:#c0c0c0;color:#000}html.theme-win98 .navbar{background:linear-gradient(90deg,#0a246a,#a6caf0);color:#fff}html.theme-win98 .btn,html.theme-win98 .nav-link{border:2px outset #fff;border-radius:0}")),
-      shiny::tags$script(shiny::HTML("document.addEventListener('change',function(e){if(e.target&&e.target.id==='engstat_theme'){document.documentElement.classList.remove('theme-nist','theme-win95','theme-win98');if(e.target.value!=='light')document.documentElement.classList.add('theme-'+e.target.value)}});"))
+      shiny::selectInput("engstat_theme", "Theme", choices = c("Light" = "light", "NIST" = "nist", "Win95" = "win95"), selected = "light", width = "180px"),
+      shiny::tags$style(shiny::HTML("html.theme-nist body{font-family:Tahoma,MS Sans Serif,Segoe UI,sans-serif;background:#efece6;color:#111}html.theme-nist code,html.theme-nist pre{font-family:Courier New,Lucida Console,monospace}html.theme-nist *{box-shadow:none!important;text-shadow:none!important;border-radius:0!important;border-width:1px!important}html.theme-win95 body{font-family:Tahoma,MS Sans Serif,sans-serif;background:#c0c0c0;color:#000}html.theme-win95 .navbar{background:#000080;color:#fff}html.theme-win95 .btn,html.theme-win95 .nav-link{border:2px outset #fff;border-radius:0}")),
+      shiny::tags$script(shiny::HTML("document.addEventListener('change',function(e){if(e.target&&e.target.id==='engstat_theme'){document.documentElement.classList.remove('theme-nist','theme-win95');if(e.target.value!=='light')document.documentElement.classList.add('theme-'+e.target.value)}});"))
     ),`;
 
   const appUiR = `app_ui <- function(data, data_name = "data", title = "${pkg}: Interactive Graph Builder") {
@@ -1966,7 +1966,7 @@ mod_clustering_server <- function(id, data) {
     theme = bslib::bs_theme(version = 5, preset = "shiny", primary = "#1D4ED8"),
     ${themeHeaderR}
     bslib::nav_panel(
-      "Graph Builder",
+      "Plots",
       bslib::navset_tab(
         bslib::nav_panel("2D / 3D / Contour & CI Plots", mod_graph_builder_ui("builder", vars = names(data))),
         bslib::nav_panel("Summary Stats", mod_summary_stats_ui("summary", num_vars = num_vars, cat_vars = cat_vars))
@@ -1975,7 +1975,7 @@ mod_clustering_server <- function(id, data) {
     ${spcNavPanel}
     bslib::nav_panel("DOE & Modeling", bslib::navset_tab(${doeNavPanels})),
     ${config.includeReliability ? `bslib::nav_panel("Reliability", mod_reliability_ui("rel", vars = names(data), num_vars = num_vars)),` : ''}
-    bslib::nav_panel("Simulation & Resampling", bslib::navset_tab(${simulationNavPanels})),
+    bslib::nav_panel("Simulation", bslib::navset_tab(${simulationNavPanels})),
     bslib::nav_panel("Multivariate / Clustering", mod_clustering_ui("cluster", vars = num_vars)),
     bslib::nav_panel("Data Table", DT::DTOutput("data_table"))
   )
@@ -2425,3 +2425,4 @@ export async function downloadRPackageZip(config: RPackageConfig): Promise<void>
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
+

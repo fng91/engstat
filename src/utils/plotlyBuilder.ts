@@ -276,13 +276,14 @@ function hexToRgba(hex: string, alpha: number): string {
 }
 
 const MARKER_SYMBOLS_3D = ['circle', 'square', 'diamond', 'cross', 'x'] as const;
+const usesNistPlotStyle = (theme: UiTheme) => theme === 'nist' || theme === 'win95';
 
 function mapPaletteToColorscale(palette: ColorPalette, uiTheme: UiTheme): string {
   if (palette === 'Viridis') return 'Viridis';
   if (palette === 'Tableau10') return 'Cividis';
   if (palette === 'Set1') return 'Portland';
   if (palette === 'Dark2') return 'YlGnBu';
-  return uiTheme === 'nist' ? 'YlGnBu' : 'Viridis';
+  return usesNistPlotStyle(uiTheme) ? 'YlGnBu' : 'Viridis';
 }
 
 function solveLinearSystem(matrix: number[][], rhs: number[]): number[] | null {
@@ -481,7 +482,7 @@ export function buildPlotlyFigure(
       : uiTheme;
   const themeTokens = getThemePlotTokens(effectiveTheme);
   const palette =
-    effectiveTheme === 'nist' && options.palette === 'Okabe-Ito'
+    usesNistPlotStyle(effectiveTheme) && options.palette === 'Okabe-Ito'
       ? themeTokens.paletteOverride ?? PALETTES['Okabe-Ito']
       : effectiveTheme === 'dark' && options.palette === 'Okabe-Ito'
       ? themeTokens.paletteOverride ?? PALETTES['Okabe-Ito']
@@ -2081,7 +2082,7 @@ function getAxisTheme(options: PlotOptions, uiTheme: UiTheme): Partial<LayoutAxi
   if (options.theme === 'theme_dark') {
     return getThemeAxisConfig('dark');
   }
-  if (uiTheme === 'dark' || uiTheme === 'nist') {
+  if (uiTheme === 'dark' || usesNistPlotStyle(uiTheme)) {
     return getThemeAxisConfig(uiTheme);
   }
   if (options.theme === 'theme_classic') {
@@ -2141,17 +2142,17 @@ function getBaseThemeLayout(
       text: titleText,
       font: {
         family: tokens.fontFamily,
-        size: effectiveTheme === 'nist' ? 13 : 14,
+        size: usesNistPlotStyle(effectiveTheme) ? 13 : 14,
         color: tokens.titleColor,
       },
-      x: effectiveTheme === 'nist' ? 0.5 : 0.02,
-      xanchor: effectiveTheme === 'nist' ? 'center' : 'left',
+      x: usesNistPlotStyle(effectiveTheme) ? 0.5 : 0.02,
+      xanchor: usesNistPlotStyle(effectiveTheme) ? 'center' : 'left',
     },
     paper_bgcolor: tokens.paperBg,
     plot_bgcolor: tokens.plotBg,
     font: {
       family: tokens.fontFamily,
-      size: effectiveTheme === 'nist' ? 11 : 12,
+      size: usesNistPlotStyle(effectiveTheme) ? 11 : 12,
       color: tokens.textColor,
     },
     hovermode: 'closest',
@@ -2166,3 +2167,4 @@ function getBaseThemeLayout(
     autosize: true,
   };
 }
+

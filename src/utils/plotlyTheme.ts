@@ -44,7 +44,7 @@ export function getThemePlotTokens(uiTheme: UiTheme): ThemePlotTokens {
     };
   }
 
-  if (uiTheme === 'nist') {
+  if (uiTheme === 'nist' || uiTheme === 'win95') {
     return {
       paperBg: '#FFFFFF',
       plotBg: '#FFFFFF',
@@ -53,7 +53,7 @@ export function getThemePlotTokens(uiTheme: UiTheme): ThemePlotTokens {
       textColor: '#1E293B',
       titleColor: '#003366',
       tickColor: '#1E293B',
-      fontFamily: 'JetBrains Mono, ui-monospace, monospace',
+      fontFamily: 'Tahoma, MS Sans Serif, sans-serif',
       primaryColor: '#003366',
       accentCrimson: '#990000',
       accentAmber: '#B45309',
@@ -65,31 +65,6 @@ export function getThemePlotTokens(uiTheme: UiTheme): ThemePlotTokens {
         '#CC6600',
         '#4B0082',
         '#336699',
-      ],
-    };
-  }
-
-  if (uiTheme === 'win95') {
-    return {
-      paperBg: '#FFFFFF',
-      plotBg: '#FFFFFF',
-      gridColor: '#C0C0C0',
-      lineColor: '#000000',
-      textColor: '#000000',
-      titleColor: '#000080',
-      tickColor: '#000000',
-      fontFamily: 'Tahoma, MS Sans Serif, sans-serif',
-      primaryColor: '#000080',
-      accentCrimson: '#800000',
-      accentAmber: '#808000',
-      accentEmerald: '#008000',
-      paletteOverride: [
-        '#000080',
-        '#800000',
-        '#008000',
-        '#008080',
-        '#800080',
-        '#808000',
       ],
     };
   }
@@ -112,7 +87,7 @@ export function getThemePlotTokens(uiTheme: UiTheme): ThemePlotTokens {
 
 export function getThemeAxisConfig(uiTheme: UiTheme): Partial<LayoutAxis> {
   const t = getThemePlotTokens(uiTheme);
-  if (uiTheme === 'nist') {
+  if (uiTheme === 'nist' || uiTheme === 'win95') {
     return {
       showgrid: true,
       gridcolor: t.gridColor,
@@ -127,24 +102,6 @@ export function getThemeAxisConfig(uiTheme: UiTheme): Partial<LayoutAxis> {
       tickcolor: t.lineColor,
       tickfont: { size: 10, color: t.tickColor, family: t.fontFamily },
       title: { font: { size: 11, color: t.titleColor, family: t.fontFamily } },
-    };
-  }
-
-  if (uiTheme === 'win95') {
-    return {
-      showgrid: true,
-      gridcolor: '#DFDFDF',
-      gridwidth: 1,
-      zeroline: false,
-      showline: true,
-      mirror: true,
-      linecolor: '#000000',
-      linewidth: 1,
-      ticks: 'outside',
-      ticklen: 4,
-      tickcolor: '#000000',
-      tickfont: { size: 10, color: '#000000', family: t.fontFamily },
-      title: { font: { size: 11, color: '#000080', family: t.fontFamily } },
     };
   }
 
@@ -218,3 +175,4 @@ export function applyThemeToLayout(
     },
   };
 }
+

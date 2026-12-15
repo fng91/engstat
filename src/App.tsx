@@ -251,7 +251,6 @@ export default function App() {
     root.classList.toggle('dark', uiTheme === 'dark');
     root.classList.toggle('nist', uiTheme === 'nist');
     root.classList.toggle('win95', uiTheme === 'win95');
-    root.classList.toggle('win98', uiTheme === 'win98');
   }, [uiTheme]);
 
   const handleOpenNistHandbook = useCallback((topic?: string) => {
@@ -842,7 +841,7 @@ export default function App() {
                 : 'border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 nist:text-slate-700 nist:hover:text-[#003366] win95:bg-[#DFDFDF] win95:text-black'
             }`}
           >
-            Graph Builder
+            Plots
           </button>
           <button
             type="button"
@@ -854,14 +853,15 @@ export default function App() {
               }
             }}
             className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 win95:border-b-0 win95:px-2.5 win95:py-1 ${
-              activeTab === 'spc'
+              activeTab === 'spc' && ['qcc', 'dist', 'msa'].includes(qualitySubTab)
                 ? 'border-blue-700 text-slate-900 dark:border-blue-400 dark:text-white nist:border-[#003366] nist:text-[#003366] win95:bg-[#C0C0C0] win95:text-black win95:font-bold'
                 : 'border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 nist:text-slate-700 nist:hover:text-[#003366] win95:bg-[#DFDFDF] win95:text-black'
             }`}
           >
-            SPC &amp; Capability
+            SPC
           </button>
-          <button type="button" onClick={() => { setActiveTab('spc'); setQualitySubTab('doe'); }} className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 win95:border-b-0 win95:px-2.5 win95:py-1 ${activeTab === 'spc' && qualitySubTab === 'doe' || activeTab === 'analysis' && analysisTab === 'anova' ? 'border-blue-700 text-slate-900 nist:border-[#003366] win95:bg-[#C0C0C0] win95:text-black win95:font-bold' : 'border-transparent text-slate-500 hover:text-slate-900 win95:bg-[#DFDFDF] win95:text-black'}`}>DOE &amp; Modeling</button>
+          <button type="button" onClick={() => { setActiveTab('spc'); setQualitySubTab('doe'); }} className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 win95:border-b-0 win95:px-2.5 win95:py-1 ${activeTab === 'spc' && qualitySubTab === 'doe' ? 'border-blue-700 text-slate-900 nist:border-[#003366] win95:bg-[#C0C0C0] win95:text-black win95:font-bold' : 'border-transparent text-slate-500 hover:text-slate-900 win95:bg-[#DFDFDF] win95:text-black'}`}>DOE &amp; Modeling</button>
+          <button type="button" onClick={() => { setAnalysisTab('anova'); setActiveTab('analysis'); }} className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 win95:border-b-0 win95:px-2.5 win95:py-1 ${activeTab === 'analysis' && analysisTab === 'anova' ? 'border-blue-700 text-slate-900 nist:border-[#003366] win95:bg-[#C0C0C0] win95:text-black win95:font-bold' : 'border-transparent text-slate-500 hover:text-slate-900 win95:bg-[#DFDFDF] win95:text-black'}`}>ANOVA &amp; Linear Regression</button>
           <button type="button" onClick={() => { setActiveTab('spc'); setQualitySubTab('rel'); if (activeDatasetId !== 'capacitor_alt') handleSelectDataset('capacitor_alt'); }} className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 win95:border-b-0 win95:px-2.5 win95:py-1 ${activeTab === 'spc' && qualitySubTab === 'rel' ? 'border-blue-700 text-slate-900 nist:border-[#003366] win95:bg-[#C0C0C0] win95:text-black win95:font-bold' : 'border-transparent text-slate-500 hover:text-slate-900 win95:bg-[#DFDFDF] win95:text-black'}`}>Reliability</button>
           <button
             type="button"
@@ -872,9 +872,10 @@ export default function App() {
                 : 'border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 nist:text-slate-700 nist:hover:text-[#003366] win95:bg-[#DFDFDF] win95:text-black'
             }`}
           >
-            Simulation &amp; Resampling
+            Simulation
           </button>
-          <button type="button" onClick={() => { setActiveTab('spc'); setQualitySubTab('mv'); if (activeDatasetId !== 'wafer_multivari') handleSelectDataset('wafer_multivari'); }} className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${activeTab === 'spc' && qualitySubTab === 'mv' || activeTab === 'analysis' && analysisTab === 'clustering' ? 'border-blue-700 text-slate-900' : 'border-transparent text-slate-500'}`}>Multivariate / Clustering</button>
+          <button type="button" onClick={() => { setAnalysisTab('clustering'); setActiveTab('analysis'); }} className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${activeTab === 'analysis' && analysisTab === 'clustering' ? 'border-blue-700 text-slate-900' : 'border-transparent text-slate-500'}`}>Clustering</button>
+          <button type="button" onClick={() => { setActiveTab('spc'); setQualitySubTab('mv'); if (activeDatasetId !== 'wafer_multivari') handleSelectDataset('wafer_multivari'); }} className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${activeTab === 'spc' && qualitySubTab === 'mv' ? 'border-blue-700 text-slate-900' : 'border-transparent text-slate-500'}`}>Multi-Vari &amp; VCA</button>
           <button
             type="button"
             onClick={() => setActiveTab('table')}
@@ -1123,12 +1124,13 @@ export default function App() {
 
         {activeTab === 'spc' && (
           <div className="flex flex-1 min-w-0 flex-col overflow-hidden">
-            {/* Quality & Engineering Studio Sub-Navigation */}
+            {/* SPC submenu appears only while an SPC workflow is active. */}
+            {['qcc', 'dist', 'msa'].includes(qualitySubTab) && (
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-100/80 px-4 py-2 dark:border-slate-800 dark:bg-slate-900/90 nist:border-slate-500 nist:bg-[#E4E0D8] win95:border-[#808080] win95:bg-[#C0C0C0]">
               <div className="flex items-center gap-1.5 overflow-x-auto">
-                <button type="button" onClick={() => { setAnalysisTab('anova'); setActiveTab('analysis'); }} className="rounded-md px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-white/60">ANOVA &amp; Linear Regression</button>
-                <button type="button" onClick={() => { setAnalysisTab('resampling'); setActiveTab('analysis'); }} className="rounded-md px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-white/60">Bootstrap &amp; Permutation</button>
-                <button type="button" onClick={() => { setAnalysisTab('clustering'); setActiveTab('analysis'); }} className="rounded-md px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-white/60">Clustering</button>
+
+
+
                 <button
                   type="button"
                   onClick={() => {
@@ -1190,58 +1192,9 @@ export default function App() {
                 >
                   MSA (Gage R&amp;R)
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQualitySubTab('doe');
-                    if (
-                      activeDatasetId !== 'doe_ccd_yield' &&
-                      activeDatasetId !== 'doe_fractional' &&
-                      !activeDatasetId.startsWith('doe_gen_')
-                    ) {
-                      handleSelectDataset('doe_ccd_yield');
-                    }
-                  }}
-                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 nist:rounded-none win95:rounded-none ${
-                    qualitySubTab === 'doe'
-                      ? 'bg-white text-blue-800 border border-slate-200 dark:bg-slate-800 dark:text-blue-300 dark:border-slate-700 nist:bg-[#003366] nist:text-white nist:border-[#003366] win95:bg-[#000080] win95:text-white'
-                      : 'text-slate-600 hover:bg-white/60 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100 nist:text-slate-800 win95:bg-[#C0C0C0] win95:text-black'
-                  }`}
-                >
-                  DOE &amp; RSM
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQualitySubTab('rel');
-                    if (activeDatasetId !== 'capacitor_alt') {
-                      handleSelectDataset('capacitor_alt');
-                    }
-                  }}
-                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 nist:rounded-none win95:rounded-none ${
-                    qualitySubTab === 'rel'
-                      ? 'bg-white text-blue-800 border border-slate-200 dark:bg-slate-800 dark:text-blue-300 dark:border-slate-700 nist:bg-[#003366] nist:text-white nist:border-[#003366] win95:bg-[#000080] win95:text-white'
-                      : 'text-slate-600 hover:bg-white/60 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100 nist:text-slate-800 win95:bg-[#C0C0C0] win95:text-black'
-                  }`}
-                >
-                  Reliability
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setQualitySubTab('mv');
-                    if (activeDatasetId !== 'wafer_multivari') {
-                      handleSelectDataset('wafer_multivari');
-                    }
-                  }}
-                  className={`rounded-md px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 nist:rounded-none win95:rounded-none ${
-                    qualitySubTab === 'mv'
-                      ? 'bg-white text-blue-800 border border-slate-200 dark:bg-slate-800 dark:text-blue-300 dark:border-slate-700 nist:bg-[#003366] nist:text-white nist:border-[#003366] win95:bg-[#000080] win95:text-white'
-                      : 'text-slate-600 hover:bg-white/60 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-100 nist:text-slate-800 win95:bg-[#C0C0C0] win95:text-black'
-                  }`}
-                >
-                  Multi-Vari &amp; VCA
-                </button>
+
+
+
               </div>
 
               <ThemeSwitcher
@@ -1260,6 +1213,7 @@ export default function App() {
                 }
               />
             </div>
+            )}
 
             {qualitySubTab === 'qcc' && (
               <ControlChartsView
@@ -1387,3 +1341,4 @@ export default function App() {
     </div>
   );
 }
+
