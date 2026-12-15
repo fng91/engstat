@@ -33,6 +33,12 @@ export const ThemeSwitcher: React.FC<ThemeSwitcherProps> = ({
       title: 'Classic Windows 95 engineering desktop style',
       icon: Monitor,
     },
+    {
+      id: 'win98',
+      label: 'Win98',
+      title: 'Windows 98 workstation theme',
+      icon: Monitor,
+    },
   ];
 
   return (

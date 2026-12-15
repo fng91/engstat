@@ -69,7 +69,7 @@ export type PlotGeom =
   | 'scatter3d'
   | 'surface';
 
-export type UiTheme = 'light' | 'dark' | 'nist' | 'win95';
+export type UiTheme = 'light' | 'dark' | 'nist' | 'win95' | 'win98';
 
 export type GgplotTheme =
   | 'theme_minimal'

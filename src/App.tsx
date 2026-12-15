@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Download } from 'lucide-react';
 import { ControlChartsView } from './components/ControlChartsView';
+import { AnalysisModulesView } from './components/AnalysisModulesView';
 import { DataTableBrushing } from './components/DataTableBrushing';
 import { DistCapabilityView } from './components/DistCapabilityView';
 import { DoeView } from './components/DoeView';
@@ -38,8 +39,9 @@ import {
 } from './types/eda';
 import { downloadRPackageZip } from './utils/rCodeGenerator';
 
-type WorkspaceTab = 'builder' | 'spc' | 'mc' | 'table' | 'package';
+type WorkspaceTab = 'builder' | 'spc' | 'mc' | 'analysis' | 'table' | 'package';
 type QualitySubTab = 'qcc' | 'dist' | 'msa' | 'doe' | 'rel' | 'mv';
+type AnalysisTab = 'anova' | 'resampling' | 'clustering';
 
 const DEFAULT_ZONES_BY_DATASET: Record<string, DropZones> = {
   penguins: {
@@ -238,6 +240,7 @@ export default function App() {
   const [activeDatasetId, setActiveDatasetId] = useState<string>('penguins');
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('builder');
   const [qualitySubTab, setQualitySubTab] = useState<QualitySubTab>('qcc');
+  const [analysisTab, setAnalysisTab] = useState<AnalysisTab>('anova');
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uiTheme, setUiTheme] = useState<UiTheme>('light');
   const [nistDrawerOpen, setNistDrawerOpen] = useState(false);
@@ -248,6 +251,7 @@ export default function App() {
     root.classList.toggle('dark', uiTheme === 'dark');
     root.classList.toggle('nist', uiTheme === 'nist');
     root.classList.toggle('win95', uiTheme === 'win95');
+    root.classList.toggle('win98', uiTheme === 'win98');
   }, [uiTheme]);
 
   const handleOpenNistHandbook = useCallback((topic?: string) => {
@@ -607,7 +611,7 @@ export default function App() {
     title: 'Interactive Drag-and-Drop Exploratory Data Analysis & SQC',
     version: '0.1.0',
     description:
-      'Provides a JMP-inspired drag-and-drop Graph Builder, Statistical Quality Control (luca-scr/qcc), Measurement System Analysis (SixSigma Gage R&R), Non-Normal Capability (fitdistrplus), DOE/RSM (FrF2/rsm), Weibull Reliability (survival), and Multi-Vari Variance Components (VCA/lme4) Shiny studio.',
+      'Provides an interactive engineering statistics workbench with Graph Builder, SPC and capability, DOE/RSM, ANOVA and OLS regression, bootstrap and permutation resampling, clustering diagnostics, reliability, and variance components Shiny modules.',
     authorFirst: 'Data',
     authorLast: 'Scientist',
     authorEmail: 'maintainer@example.com',
@@ -827,7 +831,7 @@ export default function App() {
 
         <nav
           aria-label="Workspace Views"
-          className="flex items-center gap-6 text-sm font-medium nist:font-mono nist:text-xs win95:gap-2 win95:text-xs"
+          className="flex max-w-[58vw] items-center gap-3 overflow-x-auto text-sm font-medium nist:font-mono nist:text-xs win95:gap-2 win95:text-xs"
         >
           <button
             type="button"
@@ -844,13 +848,9 @@ export default function App() {
             type="button"
             onClick={() => {
               setActiveTab('spc');
+              setQualitySubTab('qcc');
               if (activeDatasetId === 'penguins') {
-                if (qualitySubTab === 'qcc') handleSelectDataset('pistonrings');
-                else if (qualitySubTab === 'dist') handleSelectDataset('wafer_flatness');
-                else if (qualitySubTab === 'msa') handleSelectDataset('gage_rr_shaft');
-                else if (qualitySubTab === 'doe') handleSelectDataset('doe_ccd_yield');
-                else if (qualitySubTab === 'rel') handleSelectDataset('capacitor_alt');
-                else handleSelectDataset('wafer_multivari');
+                handleSelectDataset('pistonrings');
               }
             }}
             className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 win95:border-b-0 win95:px-2.5 win95:py-1 ${
@@ -859,19 +859,22 @@ export default function App() {
                 : 'border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 nist:text-slate-700 nist:hover:text-[#003366] win95:bg-[#DFDFDF] win95:text-black'
             }`}
           >
-            SPC &amp; Eng.
+            SPC &amp; Capability
           </button>
+          <button type="button" onClick={() => { setActiveTab('spc'); setQualitySubTab('doe'); }} className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 win95:border-b-0 win95:px-2.5 win95:py-1 ${activeTab === 'spc' && qualitySubTab === 'doe' || activeTab === 'analysis' && analysisTab === 'anova' ? 'border-blue-700 text-slate-900 nist:border-[#003366] win95:bg-[#C0C0C0] win95:text-black win95:font-bold' : 'border-transparent text-slate-500 hover:text-slate-900 win95:bg-[#DFDFDF] win95:text-black'}`}>DOE &amp; Modeling</button>
+          <button type="button" onClick={() => { setActiveTab('spc'); setQualitySubTab('rel'); if (activeDatasetId !== 'capacitor_alt') handleSelectDataset('capacitor_alt'); }} className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 win95:border-b-0 win95:px-2.5 win95:py-1 ${activeTab === 'spc' && qualitySubTab === 'rel' ? 'border-blue-700 text-slate-900 nist:border-[#003366] win95:bg-[#C0C0C0] win95:text-black win95:font-bold' : 'border-transparent text-slate-500 hover:text-slate-900 win95:bg-[#DFDFDF] win95:text-black'}`}>Reliability</button>
           <button
             type="button"
-            onClick={() => setActiveTab('mc')}
+            onClick={() => { setAnalysisTab('resampling'); setActiveTab('analysis'); }}
             className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 win95:border-b-0 win95:px-2.5 win95:py-1 ${
-              activeTab === 'mc'
+              activeTab === 'mc' || activeTab === 'analysis' && analysisTab === 'resampling'
                 ? 'border-blue-700 text-slate-900 dark:border-blue-400 dark:text-white nist:border-[#003366] nist:text-[#003366] win95:bg-[#C0C0C0] win95:text-black win95:font-bold'
                 : 'border-transparent text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 nist:text-slate-700 nist:hover:text-[#003366] win95:bg-[#DFDFDF] win95:text-black'
             }`}
           >
-            MC Simulation
+            Simulation &amp; Resampling
           </button>
+          <button type="button" onClick={() => { setActiveTab('spc'); setQualitySubTab('mv'); if (activeDatasetId !== 'wafer_multivari') handleSelectDataset('wafer_multivari'); }} className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${activeTab === 'spc' && qualitySubTab === 'mv' || activeTab === 'analysis' && analysisTab === 'clustering' ? 'border-blue-700 text-slate-900' : 'border-transparent text-slate-500'}`}>Multivariate / Clustering</button>
           <button
             type="button"
             onClick={() => setActiveTab('table')}
@@ -1123,6 +1126,9 @@ export default function App() {
             {/* Quality & Engineering Studio Sub-Navigation */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-100/80 px-4 py-2 dark:border-slate-800 dark:bg-slate-900/90 nist:border-slate-500 nist:bg-[#E4E0D8] win95:border-[#808080] win95:bg-[#C0C0C0]">
               <div className="flex items-center gap-1.5 overflow-x-auto">
+                <button type="button" onClick={() => { setAnalysisTab('anova'); setActiveTab('analysis'); }} className="rounded-md px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-white/60">ANOVA &amp; Linear Regression</button>
+                <button type="button" onClick={() => { setAnalysisTab('resampling'); setActiveTab('analysis'); }} className="rounded-md px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-white/60">Bootstrap &amp; Permutation</button>
+                <button type="button" onClick={() => { setAnalysisTab('clustering'); setActiveTab('analysis'); }} className="rounded-md px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-white/60">Clustering</button>
                 <button
                   type="button"
                   onClick={() => {
@@ -1348,6 +1354,8 @@ export default function App() {
             onOpenNistHandbook={() => handleOpenNistHandbook('spc')}
           />
         )}
+
+        {activeTab === 'analysis' && <AnalysisModulesView key={`${analysisTab}-${activeDataset.id}`} dataset={activeDataset} initialTab={analysisTab} onShowMonteCarlo={() => setActiveTab('mc')} draggingVariable={draggingVariable} />}
 
         {activeTab === 'table' && (
           <DataTableBrushing

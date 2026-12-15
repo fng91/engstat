@@ -200,6 +200,17 @@ export const PackageBuilderView: React.FC<PackageBuilderViewProps> = ({
             Included Package Modules
           </div>
 
+          {[
+            'ANOVA & Linear Regression (stats::aov / stats::lm, Tukey HSD, VIF)',
+            'Bootstrap & Permutation Resampling (percentile / BCa intervals)',
+            'K-means & Hierarchical Clustering (silhouette and dendrogram diagnostics)',
+          ].map((label) => (
+            <label key={label} className="flex items-start gap-2.5 text-xs">
+              <input type="checkbox" checked readOnly className="mt-0.5 accent-blue-700" />
+              <span className="font-medium text-slate-800 dark:text-slate-200 nist:text-slate-900">{label}</span>
+            </label>
+          ))}
+
           <label className="flex items-start gap-2.5 cursor-pointer">
             <input
               type="checkbox"
@@ -412,10 +423,10 @@ export const PackageBuilderView: React.FC<PackageBuilderViewProps> = ({
             />
             <span>
               <span className="font-medium text-slate-800 dark:text-slate-200 nist:text-slate-900 block">
-                RStudio Addin (addins.dcf)
+                RStudio Addin (select an environment data frame)
               </span>
               <span className="text-slate-500 dark:text-slate-400 nist:text-slate-700">
-                Launch directly from RStudio Addins menu
+                Choose any data frame in .GlobalEnv, then launch the Shiny workbench in the RStudio viewer
               </span>
             </span>
           </label>
