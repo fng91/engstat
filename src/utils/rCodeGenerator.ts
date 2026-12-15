@@ -1898,7 +1898,7 @@ mod_resampling_server <- function(id, data) {
 #' @param vars Numeric columns used to form clusters.
 #' @param centers Number of k-means clusters.
 #' @param method Hierarchical linkage method.
-#' @param metric Distance metric passed to `stats::dist()`.
+#' @param metric Distance metric passed to \`stats::dist()\`.
 #' @param seed Random seed for reproducible k-means starts.
 #' @return A list with scaled data, k-means fit, silhouette summary, and hclust fit.
 #' @export
