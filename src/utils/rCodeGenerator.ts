@@ -396,7 +396,7 @@ Authors@R:
            role = c("aut", "cre"),
            email = "${config.authorEmail}")
 Description: ${config.description}
-License: ${config.license}
+License: ${config.license === 'MIT' ? 'MIT + file LICENSE' : config.license}
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.2
@@ -2188,6 +2188,14 @@ launch_eda(palmerpenguins::penguins)${
 `;
 
   const files: RPackageFile[] = [
+    ...(config.license === 'MIT'
+      ? [{
+          path: 'LICENSE',
+          language: 'text' as const,
+          description: 'MIT license copyright holder and year',
+          content: `YEAR: 2026\nCOPYRIGHT HOLDER: ${config.authorFirst} ${config.authorLast}\n`,
+        }]
+      : []),
     {
       path: 'DESCRIPTION',
       language: 'dcf',

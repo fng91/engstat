@@ -1,0 +1,5 @@
+Name: Launch engstat Workbench
+Description: Select an R environment data frame and open the engineering statistics workbench
+Binding: launch_eda_addin
+Interactive: true
+
