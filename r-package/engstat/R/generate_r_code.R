@@ -50,7 +50,7 @@ generate_r_code <- function(
     "",
     sprintf("p <- ggplot(%s, aes(%s)) +", data_name, paste(aes_parts, collapse = ", ")),
     if (identical(geom, "ci")) {
-      "  stat_summary(fun.data = ggplot2::mean_cl_normal, geom = "pointrange") +"
+      "  stat_summary(fun.data = ggplot2::mean_cl_normal, geom = \"pointrange\") +"
     } else if (identical(geom, "contour")) {
       "  geom_density_2d_filled(bins = 12) +"
     } else {
