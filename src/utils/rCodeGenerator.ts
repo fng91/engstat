@@ -778,17 +778,23 @@ generate_r_code <- function(
 
   const modGraphBuilderR = `#' JMP-Style Drag-and-Drop Graph Builder Shiny Module
 #' @keywords internal
-mod_graph_builder_ui <- function(id, vars) {
+mod_graph_builder_ui <- function(id, data) {
   ns <- shiny::NS(id)
+  vars <- names(data)
+  numeric_vars <- vars[vapply(vars, function(x) is.numeric(data[[x]]) && length(unique(stats::na.omit(data[[x]]))) > 5, logical(1))]
+  factor_vars <- vars[vapply(vars, function(x) is.factor(data[[x]]) || is.character(data[[x]]) || is.logical(data[[x]]) || (is.numeric(data[[x]]) && length(unique(stats::na.omit(data[[x]]))) <= 5), logical(1))]
+  initial_y <- if (length(numeric_vars)) numeric_vars[[1]] else NULL
+  initial_x <- if (length(numeric_vars) > 1) numeric_vars[[2]] else NULL
+  initial_color <- if (length(factor_vars)) factor_vars[[1]] else NULL
   bucket_opts <- sortable::sortable_options(
     group = list(name = ns("eda_vars"), pull = "clone", put = TRUE)
   )
 
   bslib::layout_sidebar(
     sidebar = bslib::sidebar(
-      width = 270,
+      width = 245,
       title = "Variables",
-      shiny::helpText("Drag any column into the aesthetic drop zones."),
+      shiny::helpText("Drag a column into a plot zone. The first numeric columns are selected to start."),
       sortable::rank_list(
         text = "Dataset Columns",
         labels = vars,
@@ -815,27 +821,34 @@ mod_graph_builder_ui <- function(id, vars) {
           "Contour (RSM / KDE)" = "contour",
           "3D Scatter" = "scatter3d",
           "3D Surface" = "surface"
-        )
+        ),
+        selected = if (!is.null(initial_x) && !is.null(initial_y)) "smooth" else "auto"
       ),
-      shiny::sliderInput(ns("alpha"), "Opacity", min = 0.1, max = 1, value = 0.85, step = 0.05)
+        shiny::sliderInput(ns("alpha"), "Opacity", min = 0.1, max = 1, value = 0.85, step = 0.05)
     ),
-    bslib::layout_columns(
-      col_widths = c(2, 8, 2),
-      # Left: Y Zone
-      sortable::rank_list(text = "Y Axis", labels = NULL, input_id = ns("zone_y"), options = bucket_opts),
-      # Center: Facet X + Plot + X Zone
-      shiny::div(
-        sortable::rank_list(text = "Group X (Facet)", labels = NULL, input_id = ns("zone_facet_x"), options = bucket_opts),
-        plotly::plotlyOutput(ns("eda_plot"), height = "500px"),
-        sortable::rank_list(text = "X Axis", labels = NULL, input_id = ns("zone_x"), options = bucket_opts)
+    shiny::div(class = "engstat-graph-builder",
+      bslib::layout_columns(
+        col_widths = c(6, 6),
+        sortable::rank_list(text = "X Axis", labels = initial_x, input_id = ns("zone_x"), options = bucket_opts),
+        sortable::rank_list(text = "Y Axis", labels = initial_y, input_id = ns("zone_y"), options = bucket_opts)
       ),
-      # Right: Z Axis / Color / Size / Shape / Facet Y
-      shiny::div(
-        sortable::rank_list(text = "Z Axis (3D / Contour)", labels = NULL, input_id = ns("zone_z"), options = bucket_opts),
-        sortable::rank_list(text = "Color", labels = NULL, input_id = ns("zone_color"), options = bucket_opts),
-        sortable::rank_list(text = "Size", labels = NULL, input_id = ns("zone_size"), options = bucket_opts),
-        sortable::rank_list(text = "Shape", labels = NULL, input_id = ns("zone_shape"), options = bucket_opts),
-        sortable::rank_list(text = "Group Y (Facet)", labels = NULL, input_id = ns("zone_facet_y"), options = bucket_opts)
+      bslib::layout_columns(
+        col_widths = c(6, 6),
+        sortable::rank_list(text = "Color / Group", labels = initial_color, input_id = ns("zone_color"), options = bucket_opts),
+        sortable::rank_list(text = "Facet", labels = NULL, input_id = ns("zone_facet_x"), options = bucket_opts)
+      ),
+      bslib::card(class = "engstat-plot-card",
+        plotly::plotlyOutput(ns("eda_plot"), height = "min(68vh, 680px)")
+      ),
+      bslib::accordion(
+        bslib::accordion_panel("Advanced plot aesthetics",
+          bslib::layout_columns(col_widths = c(3, 3, 3, 3),
+            sortable::rank_list(text = "Z Axis (3D / Contour)", labels = NULL, input_id = ns("zone_z"), options = bucket_opts),
+            sortable::rank_list(text = "Size", labels = NULL, input_id = ns("zone_size"), options = bucket_opts),
+            sortable::rank_list(text = "Shape", labels = NULL, input_id = ns("zone_shape"), options = bucket_opts),
+            sortable::rank_list(text = "Facet Rows", labels = NULL, input_id = ns("zone_facet_y"), options = bucket_opts)
+          )
+        )
       )
     )${
       config.includeCodeExporter
@@ -1953,8 +1966,8 @@ mod_clustering_server <- function(id, data) {
     ? `bslib::nav_panel("SPC", bslib::navset_tab(${spcNavPanels})),`
     : '';
   const themeHeaderR = `header = shiny::tagList(
-      shiny::selectInput("engstat_theme", "Theme", choices = c("Light" = "light", "NIST" = "nist", "Win95" = "win95"), selected = "light", width = "180px"),
-      shiny::tags$style(shiny::HTML("html.theme-nist body{font-family:Tahoma,MS Sans Serif,Segoe UI,sans-serif;background:#efece6;color:#111}html.theme-nist code,html.theme-nist pre{font-family:Courier New,Lucida Console,monospace}html.theme-nist *{box-shadow:none!important;text-shadow:none!important;border-radius:0!important;border-width:1px!important}html.theme-win95 body{font-family:Tahoma,MS Sans Serif,sans-serif;background:#c0c0c0;color:#000}html.theme-win95 .navbar{background:#000080;color:#fff}html.theme-win95 .btn,html.theme-win95 .nav-link{border:2px outset #fff;border-radius:0}")),
+      shiny::div(class = "engstat-theme-picker", shiny::selectInput("engstat_theme", NULL, choices = c("Light" = "light", "NIST" = "nist", "Win95" = "win95"), selected = "light", width = "150px")),
+      shiny::tags$style(shiny::HTML(".engstat-theme-picker{display:flex;justify-content:flex-end;width:100%;padding:.35rem .75rem;min-width:150px;flex:0 0 auto}.engstat-theme-picker .form-group{margin:0}.engstat-theme-picker .form-select{padding:.35rem 2rem .35rem .6rem}.engstat-graph-builder{width:100%;min-width:0}.engstat-graph-builder .rank-list-container{min-height:58px!important;padding:5px!important;border:1px dashed #cbd5e1!important;border-radius:6px;background:#f8fafc}.engstat-graph-builder .rank-list-item{padding:5px 9px!important;margin:2px!important}.engstat-graph-builder .card{margin:12px 0}.engstat-plot-card{padding:8px}.engstat-graph-builder .accordion{margin-top:12px}html.theme-nist body{font-family:Tahoma,MS Sans Serif,Segoe UI,sans-serif;background:#efece6;color:#111}html.theme-nist code,html.theme-nist pre{font-family:Courier New,Lucida Console,monospace}html.theme-nist *{box-shadow:none!important;text-shadow:none!important;border-radius:0!important;border-width:1px!important}html.theme-win95 body{font-family:Tahoma,MS Sans Serif,sans-serif;background:#c0c0c0;color:#000}html.theme-win95 .navbar{background:#000080;color:#fff}html.theme-win95 .btn,html.theme-win95 .nav-link{border:2px outset #fff;border-radius:0}")),
       shiny::tags$script(shiny::HTML("document.addEventListener('change',function(e){if(e.target&&e.target.id==='engstat_theme'){document.documentElement.classList.remove('theme-nist','theme-win95');if(e.target.value!=='light')document.documentElement.classList.add('theme-'+e.target.value)}});"))
     ),`;
 
@@ -1968,7 +1981,7 @@ mod_clustering_server <- function(id, data) {
     bslib::nav_panel(
       "Plots",
       bslib::navset_tab(
-        bslib::nav_panel("2D / 3D / Contour & CI Plots", mod_graph_builder_ui("builder", vars = names(data))),
+        bslib::nav_panel("2D / 3D / Contour & CI Plots", mod_graph_builder_ui("builder", data = data)),
         bslib::nav_panel("Summary Stats", mod_summary_stats_ui("summary", num_vars = num_vars, cat_vars = cat_vars))
       )
     ),
@@ -2351,86 +2364,4 @@ launch_eda(palmerpenguins::penguins)${
             content: buildVarianceCompR,
           },
           {
-            path: 'R/mod_variance_comp.R',
-            language: 'r' as const,
-            description: 'Shiny module for Multi-Vari & Variance Components',
-            content: modVarianceCompR,
-          },
-        ]
-      : []),
-    ...(config.includeMonteCarlo
-      ? [
-          {
-            path: 'R/run_mc_simulation.R',
-            language: 'r' as const,
-            description: 'Monte Carlo profiler & sensitivity variance engine',
-            content: runMcSimulationR,
-          },
-          {
-            path: 'R/mod_mc_simulation.R',
-            language: 'r' as const,
-            description: 'Shiny module for Monte Carlo distribution & tornado plots',
-            content: modMcSimulationR,
-          },
-        ]
-      : []),
-    {
-      path: 'README.md',
-      language: 'markdown',
-      description: 'Package documentation and installation guide',
-      content: readmeMd,
-    },
-  ];
-
-  if (config.includeRStudioAddin) {
-    files.push({
-      path: 'inst/rstudio/addins.dcf',
-      language: 'dcf',
-      description: 'Registers the package in RStudio Addins menu',
-      content: addinDcf,
-    });
-  }
-
-  if (config.includeTests) {
-    files.push(
-      {
-        path: 'tests/testthat.R',
-        language: 'r',
-        description: 'testthat runner',
-        content: testthatR,
-      },
-      {
-        path: 'tests/testthat/test-build_eda_plot.R',
-        language: 'r',
-        description: 'Unit tests for plotting engine and code generator',
-        content: testBuildPlotR,
-      },
-      { path: 'tests/testthat/test-new-methods.R', language: 'r', description: 'Tests ANOVA, resampling and clustering engines', content: testNewModulesR }
-    );
-  }
-
-  return files;
-}
-
-export async function downloadRPackageZip(config: RPackageConfig): Promise<void> {
-  const pkg = config.packageName.replace(/[^a-zA-Z0-9.]/g, '') || 'engstat';
-  const files = generateRPackageFiles(config);
-  const zip = new JSZip();
-  const root = zip.folder(pkg);
-  if (!root) return;
-
-  for (const file of files) {
-    root.file(file.path, file.content);
-  }
-
-  const blob = await zip.generateAsync({ type: 'blob' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${pkg}_${config.version}.zip`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
-
+            pat
