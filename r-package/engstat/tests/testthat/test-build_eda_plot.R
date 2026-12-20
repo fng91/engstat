@@ -3,6 +3,13 @@ test_that("build_eda_plot returns a ggplot object for continuous x and y", {
   expect_s3_class(p, "ggplot")
 })
 
+test_that("build_eda_plot applies Graph Builder controls", {
+  p <- build_eda_plot(mtcars, x = "wt", y = "mpg", color = "cyl", geom = "smooth", point_size = 2.7, plot_title = "Fuel economy", palette = "Tableau10", theme_name = "theme_nist")
+  expect_s3_class(p, "ggplot")
+  expect_true(any(vapply(p$layers, function(layer) inherits(layer$geom, "GeomSmooth"), logical(1))))
+  expect_equal(p$labels$title, "Fuel economy")
+})
+
 test_that("auto geom selects histogram for single numeric variable", {
   p <- build_eda_plot(iris, x = "Sepal.Length", geom = "auto")
   expect_s3_class(p, "ggplot")
@@ -18,7 +25,11 @@ test_that("build_eda_plot supports RSM contour and 3D plotly surfaces", {
 test_that("generate_r_code emits ggplotly call when requested", {
   code <- generate_r_code("mtcars", x = "wt", y = "mpg", as_plotly = TRUE)
   expect_match(code, "ggplotly")
-  expect_match(code, "ggplot\(mtcars")
+  expect_match(code, "ggplot\\(mtcars")
+  smooth_code <- generate_r_code("mtcars", x = "wt", y = "mpg", geom = "smooth", smooth_method = "lm", show_ci = FALSE, plot_title = "Fuel economy")
+  expect_match(smooth_code, "geom_smooth")
+  expect_match(smooth_code, "method = \"lm\"")
+  expect_match(smooth_code, "Fuel economy")
 })
 
 test_that("compute_summary_stats computes SE and Student's t confidence intervals", {
@@ -71,4 +82,3 @@ test_that("build_reliability_weibull fits censored Weibull survreg model", {
   res <- build_reliability_weibull(df, time = "time", event = "status", dist = "weibull")
   expect_s3_class(res$fit, "survreg")
 })
-

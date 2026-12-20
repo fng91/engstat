@@ -14,6 +14,12 @@
 #' @param show_ci Logical; show confidence band on `geom_smooth()`.
 #' @param conf_level Confidence level in (0, 1) for CI plots (default `0.95`).
 #' @param theme_name ggplot2 theme function name, e.g. `"theme_minimal"`.
+#' @param point_size Point size for observations.
+#' @param log_x,log_y Apply base-10 logarithmic axis scales.
+#' @param overlay_points Add jittered observations to boxplots and violins.
+#' @param plot_title Optional plot title.
+#' @param palette Discrete palette name.
+#' @param error_bar_mode Summary interval for CI plots: `"ci"`, `"se"`, `"sd"`, or `"none"`.
 #'
 #' @return A `ggplot` object or `plotly` htmlwidget (for 3D geometries).
 #' @export
@@ -32,7 +38,14 @@ build_eda_plot <- function(
   smooth_method = "loess",
   show_ci = TRUE,
   conf_level = 0.95,
-  theme_name = "theme_minimal"
+  theme_name = "theme_minimal",
+  point_size = 2.7,
+  log_x = FALSE,
+  log_y = FALSE,
+  overlay_points = FALSE,
+  plot_title = "",
+  palette = "Okabe-Ito",
+  error_bar_mode = "ci"
 ) {
   stopifnot(is.data.frame(data))
   if (is.null(x) && is.null(y)) {
@@ -109,8 +122,16 @@ build_eda_plot <- function(
       theme_bw = ggplot2::theme_bw,
       theme_classic = ggplot2::theme_classic,
       theme_light = ggplot2::theme_light,
+      theme_dark = ggplot2::theme_dark,
       ggplot2::theme_minimal
     )
+    if (identical(theme_name, "theme_nist")) {
+      return(p_c + ggplot2::theme_bw(base_size = 12) + ggplot2::theme(
+        plot.title = ggplot2::element_text(hjust = 0.5, face = "bold", color = "#003366"),
+        panel.border = ggplot2::element_rect(color = "#1E293B", linewidth = 0.8),
+        panel.grid.minor = ggplot2::element_line(linetype = "dotted", color = "#CBD5E1")
+      ))
+    }
     return(p_c + theme_fn(base_size = 12))
   }
 
@@ -135,14 +156,15 @@ build_eda_plot <- function(
   if (!is.null(shape) && effective_geom == "point") {
     mapping_args$shape <- rlang::expr(.data[[!!shape]])
   }
+  if (".engstat_row" %in% names(data)) mapping_args$key <- rlang::expr(.data[[".engstat_row"]])
 
   p <- ggplot2::ggplot(data, do.call(ggplot2::aes, mapping_args))
 
   p <- switch(
     effective_geom,
-    point = p + ggplot2::geom_point(alpha = alpha, size = 2.6),
+    point = p + ggplot2::geom_point(alpha = alpha, size = point_size),
     smooth = p +
-      ggplot2::geom_point(alpha = alpha, size = 2.4) +
+      ggplot2::geom_point(alpha = alpha, size = point_size) +
       ggplot2::geom_smooth(method = smooth_method, se = show_ci),
     line = p + ggplot2::geom_line(alpha = alpha, linewidth = 0.8) + ggplot2::geom_point(size = 2),
     bar = if (!is.null(x) && !is.null(y)) {
@@ -150,19 +172,18 @@ build_eda_plot <- function(
     } else {
       p + ggplot2::geom_bar(position = "dodge", alpha = alpha)
     },
-    ci = p +
+    ci = (if (error_bar_mode == "none") p + ggplot2::stat_summary(fun = mean, geom = "point", size = point_size) else p +
       ggplot2::stat_summary(
-        fun.data = ggplot2::mean_cl_normal,
-        fun.args = list(conf.int = conf_level),
-        geom = "pointrange",
-        linewidth = 0.7
-      ),
-    boxplot = p + ggplot2::geom_boxplot(alpha = min(0.85, alpha)),
-    violin = p + ggplot2::geom_violin(trim = FALSE, alpha = min(0.8, alpha)),
+        fun.data = switch(error_bar_mode, se = ggplot2::mean_se, sd = ggplot2::mean_sdl, ggplot2::mean_cl_normal),
+        fun.args = if (error_bar_mode == "ci") list(conf.int = conf_level) else if (error_bar_mode == "sd") list(mult = 1) else list(),
+        geom = "pointrange", linewidth = 0.7
+      )),
+    boxplot = p + ggplot2::geom_boxplot(alpha = min(0.85, alpha)) + (if (overlay_points) ggplot2::geom_jitter(width = 0.15, alpha = alpha, size = max(1, point_size * 0.45)) else ggplot2::geom_blank()),
+    violin = p + ggplot2::geom_violin(trim = FALSE, alpha = min(0.8, alpha)) + (if (overlay_points) ggplot2::geom_jitter(width = 0.12, alpha = alpha, size = max(1, point_size * 0.45)) else ggplot2::geom_blank()),
     histogram = p + ggplot2::geom_histogram(bins = 25, position = "identity", alpha = alpha),
     density = p + ggplot2::geom_density(alpha = min(0.45, alpha)),
     bin2d = p + ggplot2::geom_bin2d(bins = 20),
-    p + ggplot2::geom_point(alpha = alpha)
+    p + ggplot2::geom_point(alpha = alpha, size = point_size)
   )
 
   if (!is.null(facet_x) && !is.null(facet_y)) {
@@ -173,15 +194,44 @@ build_eda_plot <- function(
     p <- p + ggplot2::facet_grid(stats::reformulate(".", facet_y))
   }
 
+  palette_values <- switch(
+    palette,
+    `Tableau10` = c("#4E79A7", "#F28E2B", "#E15759", "#76B7B2", "#59A14F", "#EDC948", "#B07AA1", "#FF9DA7", "#9C755F", "#BAB0AC"),
+    Set1 = c("#E41A1C", "#377EB8", "#4DAF4A", "#984EA3", "#FF7F00", "#FFFF33", "#A65628", "#F781BF", "#999999"),
+    Dark2 = c("#1B9E77", "#D95F02", "#7570B3", "#E7298A", "#66A61E", "#E6AB02", "#A6761D", "#666666"),
+    `Okabe-Ito` = c("#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7", "#56B4E9", "#F0E442", "#000000"),
+    NULL
+  )
+  if (!is.null(color) && is.numeric(data[[color]])) {
+    p <- p + ggplot2::scale_colour_viridis_c(option = "D") + ggplot2::scale_fill_viridis_c(option = "D")
+  } else if (!is.null(color) && !is.null(palette_values)) {
+    p <- p + ggplot2::scale_colour_manual(values = palette_values) + ggplot2::scale_fill_manual(values = palette_values)
+  } else if (!is.null(color) && identical(palette, "Viridis")) {
+    p <- p + ggplot2::scale_colour_viridis_d(option = "D") + ggplot2::scale_fill_viridis_d(option = "D")
+  }
+  if (isTRUE(log_x) && !is.null(x) && is.numeric(data[[x]])) p <- p + ggplot2::scale_x_log10()
+  if (isTRUE(log_y) && !is.null(y) && is.numeric(data[[y]])) p <- p + ggplot2::scale_y_log10()
+  if (nzchar(plot_title)) p <- p + ggplot2::labs(title = plot_title)
+
   theme_fn <- switch(
     theme_name,
     theme_bw = ggplot2::theme_bw,
     theme_classic = ggplot2::theme_classic,
     theme_light = ggplot2::theme_light,
+    theme_dark = ggplot2::theme_dark,
     ggplot2::theme_minimal
   )
 
-  p + theme_fn(base_size = 12)
+  p <- p + theme_fn(base_size = 12)
+  if (identical(theme_name, "theme_nist")) {
+    p <- p + ggplot2::theme_bw(base_size = 12) + ggplot2::theme(
+      plot.title = ggplot2::element_text(hjust = 0.5, face = "bold", color = "#003366"),
+      panel.border = ggplot2::element_rect(color = "#1E293B", linewidth = 0.8),
+      panel.grid.minor = ggplot2::element_line(linetype = "dotted", color = "#CBD5E1"),
+      text = ggplot2::element_text(family = "sans", color = "#172033")
+    )
+  }
+  p
 }
 
 resolve_geom <- function(data, x = NULL, y = NULL, geom = "auto") {
@@ -199,4 +249,3 @@ resolve_geom <- function(data, x = NULL, y = NULL, geom = "auto") {
   if (!is.null(y)) return(if (y_num) "boxplot" else "bar")
   "point"
 }
-
